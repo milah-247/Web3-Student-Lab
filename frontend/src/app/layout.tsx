@@ -11,9 +11,11 @@ export const metadata: Metadata = {
 };
 
 import Navbar from '@/components/layout/Navbar';
+import { OfflineStatusBanner } from '@/components/layout/OfflineStatusBanner';
 import ResiliencyBanner from '@/components/layout/ResiliencyBanner';
 import { ToastContainer } from '@/components/notifications/ToastContainer';
 import { NotificationProvider } from '@/contexts/NotificationContext';
+import { PWAProvider } from '@/contexts/PWAContext';
 import { I18nProvider } from '@/i18n';
 
 export default function RootLayout({
@@ -24,6 +26,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* PWA manifest + meta tags */}
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#000000" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+        <link rel="apple-touch-icon" href="/icon-192x192.png" />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -48,15 +57,18 @@ export default function RootLayout({
             <AuthProvider>
               <I18nProvider>
                 <NotificationProvider>
-                  <a href="#main-content" className="skip-to-content">
-                    Skip to main content
-                  </a>
-                  <Navbar />
-                  <ResiliencyBanner />
-                  <main id="main-content" className="flex-grow">
-                    {children}
-                  </main>
-                  <ToastContainer />
+                  <PWAProvider>
+                    <a href="#main-content" className="skip-to-content">
+                      Skip to main content
+                    </a>
+                    <OfflineStatusBanner />
+                    <Navbar />
+                    <ResiliencyBanner />
+                    <main id="main-content" className="flex-grow">
+                      {children}
+                    </main>
+                    <ToastContainer />
+                  </PWAProvider>
                 </NotificationProvider>
               </I18nProvider>
             </AuthProvider>

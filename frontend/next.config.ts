@@ -65,6 +65,29 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['@stellar/stellar-sdk', 'd3', 'lucide-react'],
   },
+  // PWA: Serve service worker and manifest with correct headers
+  async headers() {
+    return [
+      {
+        // Service worker must be served from the root with no caching
+        // so browsers always pick up the latest version.
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+        ],
+      },
+      {
+        // Web App Manifest
+        source: '/manifest.json',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=3600' },
+          { key: 'Content-Type', value: 'application/manifest+json' },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
